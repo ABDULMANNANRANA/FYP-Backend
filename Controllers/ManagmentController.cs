@@ -33,7 +33,6 @@ namespace TODOLISTAPI.Controllers
 
             return int.TryParse(userIdClaim, out userId);
         }
-
         [HttpPost("{groupId}/members")]
         public async Task<IActionResult> AddMember(int groupId, [FromBody] AddGroupMemberDto model)
         {
@@ -87,9 +86,31 @@ namespace TODOLISTAPI.Controllers
                     });
                 }
 
-                if (group.CreatedBy != loggedInUserId)
+                // Any group member (creator included) may add members.
+                bool canAddMembers = group.CreatedBy == loggedInUserId ||
+                    await _context.GroupMembers.AnyAsync(x =>
+                        x.GroupId == groupId &&
+                        x.UserId == loggedInUserId);
+
+                if (!canAddMembers)
                 {
                     return Forbid();
+                }
+
+                // Maximum 10 members per group, the creator included.
+                const int MaxGroupMembers = 10;
+
+                int currentMemberCount = await _context.GroupMembers
+                    .CountAsync(x => x.GroupId == groupId);
+
+                if (currentMemberCount >= MaxGroupMembers)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        code = "GROUP_FULL",
+                        message = "This group already has the maximum of 10 members."
+                    });
                 }
 
                 string phone = model.Phone?.Trim() ?? "";
@@ -179,6 +200,8 @@ namespace TODOLISTAPI.Controllers
                 });
             }
         }
+
+
 
         [HttpGet("task-recipients")]
         public async Task<IActionResult> GetTaskRecipients(CancellationToken cancellationToken)
@@ -519,7 +542,6 @@ namespace TODOLISTAPI.Controllers
                 });
             }
         }
-
         [HttpPost("group")]
         public async Task<IActionResult> CreateGroup([FromBody] CreateGroupRequest request)
         {
@@ -547,6 +569,25 @@ namespace TODOLISTAPI.Controllers
                 {
                     success = false,
                     message = "Invalid token."
+                });
+            }
+
+            // Maximum 10 members per group, the creator included.
+            const int MaxGroupMembers = 10;
+
+            int requestedMembers = 1 // creator
+                + (request.MemberUserIds?.Distinct()
+                    .Count(id => id != currentUserId) ?? 0)
+                + (request.ExternalMembers?
+                    .Count(e => e != null && !string.IsNullOrWhiteSpace(e.Name)) ?? 0);
+
+            if (requestedMembers > MaxGroupMembers)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    code = "GROUP_LIMIT_EXCEEDED",
+                    message = "A group can have a maximum of 10 members, including you."
                 });
             }
 
@@ -662,6 +703,9 @@ namespace TODOLISTAPI.Controllers
                 });
             }
         }
+
+
+
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateTask(int id, [FromBody] UpdateTaskRequest request)

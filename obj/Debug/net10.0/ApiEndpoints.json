@@ -420,6 +420,22 @@
   },
   {
     "ContainingType": "TODOLISTAPI.Controllers.TaskController",
+    "Method": "LeaveGroup",
+    "RelativePath": "api/Task/group/{id}/leave",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TODOLISTAPI.Controllers.TaskController",
     "Method": "GetGroups",
     "RelativePath": "api/Task/groups",
     "HttpMethod": "GET",
