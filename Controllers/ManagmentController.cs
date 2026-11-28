@@ -185,8 +185,16 @@ namespace TODOLISTAPI.Controllers
         {
             if (!TryGetCurrentUserId(out int userId)) return Unauthorized();
             var directory = await TaskRecipientDirectory.LoadAsync(_context, userId, cancellationToken);
-            return Ok(new { success = true, data = new { currentUserId = userId,
-                contacts = directory.Contacts, groups = directory.Groups } });
+            return Ok(new
+            {
+                success = true,
+                data = new
+                {
+                    currentUserId = userId,
+                    contacts = directory.Contacts,
+                    groups = directory.Groups
+                }
+            });
         }
 
         [HttpPost("task")]
@@ -424,18 +432,55 @@ namespace TODOLISTAPI.Controllers
                 {
                     _context.Notifications.Add(new Notification
                     {
-                        TaskId = task.Id, UserId = assignedTo.Value, SenderId = loggedInUserId,
-                        Type = "TaskAssigned", Message = $"{creatorName} assigned the task \"{task.Title}\" to you.",
-                        IsRead = false, SentAt = DateTime.Now
+                        TaskId = task.Id,
+                        UserId = assignedTo.Value,
+                        SenderId = loggedInUserId,
+                        Type = "TaskAssigned",
+                        Message = $"{creatorName} assigned the task \"{task.Title}\" to you.",
+                        IsRead = false,
+                        SentAt = DateTime.Now
+                    });
+                }
+                else
+                {
+                    // FIXED: a task created FOR YOURSELF used to notify
+                    // NOBODY. Above, AssignedTo == your own id is turned
+                    // into null (self task), and neither the group branch
+                    // nor the assigned branch runs - so no notification
+                    // row existed, the Notification screen showed
+                    // nothing, and the app's pop-up watcher had nothing
+                    // to pop up. Now the creator gets a TaskCreated
+                    // notification for their own task.
+                    _context.Notifications.Add(new Notification
+                    {
+                        TaskId = task.Id,
+                        UserId = loggedInUserId,
+                        SenderId = loggedInUserId,
+                        Type = "TaskCreated",
+                        Message = $"You created the task \"{task.Title}\" for yourself.",
+                        IsRead = false,
+                        SentAt = DateTime.Now
                     });
                 }
                 foreach (var mentionedUserId in mentionIds)
                 {
-                    _context.TaskMentions.Add(new TaskMention { TaskId = task.Id, MentionedUserId = mentionedUserId,
-                        MentionedBy = loggedInUserId, MentionedAt = DateTime.Now });
-                    _context.Notifications.Add(new Notification { TaskId = task.Id, UserId = mentionedUserId,
-                        SenderId = loggedInUserId, Type = "Mention", IsRead = false, SentAt = DateTime.Now,
-                        Message = $"{creatorName} mentioned you in task \"{task.Title}\"." });
+                    _context.TaskMentions.Add(new TaskMention
+                    {
+                        TaskId = task.Id,
+                        MentionedUserId = mentionedUserId,
+                        MentionedBy = loggedInUserId,
+                        MentionedAt = DateTime.Now
+                    });
+                    _context.Notifications.Add(new Notification
+                    {
+                        TaskId = task.Id,
+                        UserId = mentionedUserId,
+                        SenderId = loggedInUserId,
+                        Type = "Mention",
+                        IsRead = false,
+                        SentAt = DateTime.Now,
+                        Message = $"{creatorName} mentioned you in task \"{task.Title}\"."
+                    });
                 }
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
@@ -652,14 +697,10 @@ namespace TODOLISTAPI.Controllers
                     });
                 }
 
-                if (!request.DueDate.HasValue)
-                {
-                    return BadRequest(new
-                    {
-                        success = false,
-                        message = "DueDate is required for a task."
-                    });
-                }
+                // FIXED: DueDate may be omitted on update (e.g. the
+                // Edit-Location screen only edits the place). In that case
+                // the existing date is kept (see assignment below) instead
+                // of rejecting every location edit with HTTP 400.
 
                 if (request.IsTimeBased && !request.DueTime.HasValue)
                 {
@@ -742,18 +783,20 @@ namespace TODOLISTAPI.Controllers
 
                 task.Description = request.Description.Trim();
 
-                task.DueDate = request.DueDate;
+                task.DueDate = request.DueDate ?? task.DueDate;
 
                 task.IsTimeBased = request.IsTimeBased;
 
-                if (request.Latitude.HasValue)
+                // FIXED: coordinates are now assigned unconditionally.
+                // Previously a null in the request was ignored, so switching
+                // a location task back to a time/non-time task kept the old
+                // geofence forever (the task kept firing place alerts and
+                // could never be cleared from Edit screens).
+                task.Latitude = request.Latitude;
+                task.Longitude = request.Longitude;
+                if (request.Latitude == null || request.Longitude == null)
                 {
-                    task.Latitude = request.Latitude;
-                }
-
-                if (request.Longitude.HasValue)
-                {
-                    task.Longitude = request.Longitude;
+                    task.GeofenceEnabled = false;
                 }
 
                 if (request.GeofenceRadiusMeters.HasValue)
@@ -776,6 +819,50 @@ namespace TODOLISTAPI.Controllers
                 }
 
                 task.UpdatedAt = DateTime.Now;
+
+                // FIXED: editing a task used to notify NOBODY, so group
+                // members / the assignee never learned the task changed.
+                // Now the same people who were notified on creation get
+                // a "TaskUpdated" notification (shown + popped up by the
+                // app like every other notification).
+                var editor = await _context.Users.AsNoTracking()
+                    .FirstOrDefaultAsync(u => u.Id == currentUserId);
+                var editorName = editor == null
+                    ? "A contact"
+                    : $"{editor.FirstName} {editor.LastName}".Trim();
+
+                var updateReceivers = new List<int>();
+
+                if (task.GroupId != null)
+                {
+                    updateReceivers = await _context.GroupMembers
+                        .Where(m =>
+                            m.GroupId == task.GroupId.Value &&
+                            m.UserId != null &&
+                            m.UserId != currentUserId)
+                        .Select(m => m.UserId!.Value)
+                        .Distinct()
+                        .ToListAsync();
+                }
+                else if (task.AssignedTo != null &&
+                         task.AssignedTo != currentUserId)
+                {
+                    updateReceivers.Add(task.AssignedTo.Value);
+                }
+
+                foreach (var receiverId in updateReceivers)
+                {
+                    _context.Notifications.Add(new Notification
+                    {
+                        TaskId = task.Id,
+                        UserId = receiverId,
+                        SenderId = currentUserId,
+                        Type = "TaskUpdated",
+                        Message = $"{editorName} updated the task \"{task.Title}\".",
+                        IsRead = false,
+                        SentAt = DateTime.Now
+                    });
+                }
 
                 await _context.SaveChangesAsync();
 
@@ -923,7 +1010,7 @@ namespace TODOLISTAPI.Controllers
                 }
                 catch (Exception ex)
                 {
-                HttpContext.RequestServices.GetRequiredService<ILogger<ManagmentController>>().LogError(ex, "Request failed");
+                    HttpContext.RequestServices.GetRequiredService<ILogger<ManagmentController>>().LogError(ex, "Request failed");
                     await transaction.RollbackAsync();
 
                     return StatusCode(500, new
