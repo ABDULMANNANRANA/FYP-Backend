@@ -60,17 +60,17 @@ namespace TODOLISTAPI.Controllers
                                 userId = m.UserId,
 
                                 displayName = m.User != null
-                                    ? (
-                                        ((m.User.FirstName ?? "") + " " +
-                                         (m.User.LastName ?? "")).Trim()
-                                      )
+                                    ? (!string.IsNullOrWhiteSpace(m.Name)
+                                        ? m.Name
+                                        : ((m.User.FirstName ?? "") + " " +
+                                           (m.User.LastName ?? "")).Trim())
                                     : (m.Name ?? ""),
 
                                 name = m.User != null
-                                    ? (
-                                        ((m.User.FirstName ?? "") + " " +
-                                         (m.User.LastName ?? "")).Trim()
-                                      )
+                                    ? (!string.IsNullOrWhiteSpace(m.Name)
+                                        ? m.Name
+                                        : ((m.User.FirstName ?? "") + " " +
+                                           (m.User.LastName ?? "")).Trim())
                                     : (m.Name ?? ""),
 
                                 phone = m.User != null
@@ -568,7 +568,32 @@ namespace TODOLISTAPI.Controllers
                             t.CreatedAt,
 
                         updatedAt =
-                            t.UpdatedAt
+                            t.UpdatedAt,
+
+                        isForwarded =
+                            _context.ForwardedTasks.Any(f =>
+                                f.OriginalTaskId == t.Id &&
+                                f.ForwardedTo == userId),
+
+                        forwardedByName =
+                            _context.ForwardedTasks
+                                .Where(f =>
+                                    f.OriginalTaskId == t.Id &&
+                                    f.ForwardedTo == userId)
+                                .OrderByDescending(f => f.ForwardedAt)
+                                .Select(f =>
+                                    ((f.ForwardedByNavigation.FirstName ?? "") + " " +
+                                     (f.ForwardedByNavigation.LastName ?? "")).Trim())
+                                .FirstOrDefault(),
+
+                        forwardedAt =
+                            _context.ForwardedTasks
+                                .Where(f =>
+                                    f.OriginalTaskId == t.Id &&
+                                    f.ForwardedTo == userId)
+                                .OrderByDescending(f => f.ForwardedAt)
+                                .Select(f => (DateTime?)f.ForwardedAt)
+                                .FirstOrDefault()
                     })
                     .ToListAsync();
 
@@ -617,4 +642,3 @@ namespace TODOLISTAPI.Controllers
         public double? Accuracy { get; set; }
     }
 }
-

@@ -58,6 +58,64 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "TODOLISTAPI.Controllers.LocationReminderController",
+    "Method": "GetLocationReminder",
+    "RelativePath": "api/LocationReminder/{id}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TODOLISTAPI.Controllers.LocationReminderController",
+    "Method": "ReportArrival",
+    "RelativePath": "api/LocationReminder/{id}/arrived",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "request",
+        "Type": "TODOLISTAPI.Controllers.LocationArrivalRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TODOLISTAPI.Controllers.LocationReminderController",
+    "Method": "SnoozeLocationReminder",
+    "RelativePath": "api/LocationReminder/{id}/snooze",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "request",
+        "Type": "TODOLISTAPI.Controllers.LocationSnoozeRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "TODOLISTAPI.Controllers.ManagmentController",
     "Method": "AddMember",
     "RelativePath": "api/Managment/{groupId}/members",
@@ -122,6 +180,22 @@
   },
   {
     "ContainingType": "TODOLISTAPI.Controllers.ManagmentController",
+    "Method": "GetForwardStatus",
+    "RelativePath": "api/Managment/{taskId}/forward-status",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "taskId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TODOLISTAPI.Controllers.ManagmentController",
     "Method": "CreateGroup",
     "RelativePath": "api/Managment/group",
     "HttpMethod": "POST",
@@ -147,6 +221,32 @@
       {
         "Name": "groupId",
         "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TODOLISTAPI.Controllers.ManagmentController",
+    "Method": "UpdateGroupMember",
+    "RelativePath": "api/Managment/group/{groupId}/members/{memberId}",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "groupId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "memberId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "model",
+        "Type": "TODOLISTAPI.Controllers.UpdateGroupMemberDto",
         "IsRequired": true
       }
     ],
@@ -644,6 +744,27 @@
       {
         "Name": "id",
         "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TODOLISTAPI.Controllers.ContactsController",
+    "Method": "Update",
+    "RelativePath": "api/User/contacts/{id}",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "input",
+        "Type": "TODOLISTAPI.Controllers.UpdateContactDto",
         "IsRequired": true
       }
     ],

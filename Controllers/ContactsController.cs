@@ -53,8 +53,12 @@ public class ContactsController(TodoSmartAlertsContext db) : ControllerBase
         if (await HasContact(CurrentId, target)) return Conflict(new { success = false, message = "This person is already in your contacts." });
         int lower = Math.Min(CurrentId, target.Id), upper = Math.Max(CurrentId, target.Id);
         var request = await db.ContactRequests.SingleOrDefaultAsync(r => r.LowerUserId == lower && r.UpperUserId == upper);
-        if (request?.Status == "Pending") return Conflict(new { success = false, message = request.SenderUserId == CurrentId
-            ? "Your request is already pending." : "This person already sent you a request. Accept it in Pending Requests." });
+        if (request?.Status == "Pending") return Conflict(new
+        {
+            success = false,
+            message = request.SenderUserId == CurrentId
+            ? "Your request is already pending." : "This person already sent you a request. Accept it in Pending Requests."
+        });
         if (request?.Status == "Accepted") return Conflict(new { success = false, message = "This contact is already accepted. Refresh your contacts." });
         if (request == null) { request = new ContactRequest { LowerUserId = lower, UpperUserId = upper }; db.ContactRequests.Add(request); }
         request.SenderUserId = CurrentId; request.RecipientUserId = target.Id;
@@ -64,8 +68,12 @@ public class ContactsController(TodoSmartAlertsContext db) : ControllerBase
         try { await db.SaveChangesAsync(); }
         catch (DbUpdateConcurrencyException) { return Stale(); }
         catch (DbUpdateException) { return Conflict(new { success = false, message = "The contact request changed or was already sent. Refresh and try again." }); }
-        return Ok(new { success = true, message = "Contact request sent. When accepted, you will both appear in each other's contacts.",
-            data = new { request.Id, request.Version, request.Status } });
+        return Ok(new
+        {
+            success = true,
+            message = "Contact request sent. When accepted, you will both appear in each other's contacts.",
+            data = new { request.Id, request.Version, request.Status }
+        });
     }
     [HttpGet("contact-requests")]
     public async Task<IActionResult> Pending()
@@ -75,15 +83,30 @@ public class ContactsController(TodoSmartAlertsContext db) : ControllerBase
             (r.SenderUserId == CurrentId || r.RecipientUserId == CurrentId)).OrderByDescending(r => r.CreatedAt).ToListAsync();
         var ids = requests.SelectMany(r => new[] { r.SenderUserId, r.RecipientUserId }).Distinct().ToList();
         var people = await db.Users.AsNoTracking().Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id);
-        object Display(ContactRequest r, bool incoming) {
+        object Display(ContactRequest r, bool incoming)
+        {
             var person = people[incoming ? r.SenderUserId : r.RecipientUserId];
-            return new { r.Id, r.Version, r.Status, r.CreatedAt, userId = person.Id,
+            return new
+            {
+                r.Id,
+                r.Version,
+                r.Status,
+                r.CreatedAt,
+                userId = person.Id,
                 name = incoming || string.IsNullOrWhiteSpace(r.SenderAlias) ? FullName(person) : r.SenderAlias,
-                phone = person.PhoneNumber, direction = incoming ? "received" : "sent" };
+                phone = person.PhoneNumber,
+                direction = incoming ? "received" : "sent"
+            };
         }
-        return Ok(new { success = true, data = new {
-            received = requests.Where(r => r.RecipientUserId == CurrentId).Select(r => Display(r, true)),
-            sent = requests.Where(r => r.SenderUserId == CurrentId).Select(r => Display(r, false)) } });
+        return Ok(new
+        {
+            success = true,
+            data = new
+            {
+                received = requests.Where(r => r.RecipientUserId == CurrentId).Select(r => Display(r, true)),
+                sent = requests.Where(r => r.SenderUserId == CurrentId).Select(r => Display(r, false))
+            }
+        });
     }
     [HttpPost("contact-requests/{id:int}/accept")]
     public Task<IActionResult> Accept(int id, ContactRequestActionDto input) => Change(id, input, "Accepted");
@@ -146,6 +169,56 @@ public class ContactsController(TodoSmartAlertsContext db) : ControllerBase
         catch (DbUpdateConcurrencyException) { return Stale(); }
         return Ok(new { success = true, message = "Contact removed. A new request is needed to connect again." });
     }
+
+    // Edit the private profile you keep for a contact. The name is always your
+    // own alias for this person; the phone can only be changed for legacy
+    // saved contacts because a registered account owns its phone number.
+    [HttpPut("contacts/{id:int}")]
+    public async Task<IActionResult> Update(int id, UpdateContactDto input)
+    {
+        if (CurrentId <= 0) return Unauthorized();
+        if (input == null) return BadRequest(new { success = false, message = "Request body is required." });
+        var contact = await db.PersonalContacts.SingleOrDefaultAsync(c => c.Id == id && c.UserId == CurrentId);
+        if (contact == null) return NotFound(new { success = false, message = "Contact not found." });
+
+        var name = (input.Name ?? "").Trim();
+        if (name.Length == 0) return BadRequest(new { success = false, message = "Contact name is required." });
+        contact.Name = name[..Math.Min(name.Length, 150)];
+
+        if (contact.ContactUserId == null)
+        {
+            var phone = (input.Phone ?? "").Trim();
+            if (phone.Length is < 7 or > 20)
+                return BadRequest(new { success = false, message = "Enter a valid phone number (7 to 20 characters)." });
+            var duplicate = await db.PersonalContacts.AnyAsync(c =>
+                c.UserId == CurrentId && c.Id != id && c.Phone == phone);
+            if (duplicate)
+                return Conflict(new { success = false, message = "Another saved contact already uses this phone number." });
+            contact.Phone = phone;
+        }
+
+        try { await db.SaveChangesAsync(); }
+        catch (DbUpdateException)
+        {
+            return Conflict(new { success = false, message = "The contact could not be updated. Refresh and try again." });
+        }
+
+        var phoneForClient = contact.ContactUserId.HasValue
+            ? await db.Users.Where(u => u.Id == contact.ContactUserId.Value)
+                .Select(u => u.PhoneNumber).FirstOrDefaultAsync() ?? ""
+            : contact.Phone;
+        return Ok(new
+        {
+            success = true,
+            message = "Contact updated successfully.",
+            data = new { contact.Id, contact.Name, phone = phoneForClient, contact.ContactUserId }
+        });
+    }
+}
+public class UpdateContactDto
+{
+    [Required, StringLength(150)] public string Name { get; set; } = "";
+    [StringLength(20)] public string? Phone { get; set; }
 }
 public class SendContactRequestDto
 {
