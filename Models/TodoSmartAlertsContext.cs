@@ -32,11 +32,9 @@ public partial class TodoSmartAlertsContext : DbContext
     public virtual DbSet<Task> Tasks { get; set; }
 
     public virtual DbSet<TaskMention> TaskMentions { get; set; }
-<<<<<<< HEAD
-    public virtual DbSet<TaskRequiredMember> TaskRequiredMembers { get; set; }
-=======
 
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
+    public virtual DbSet<TaskRequiredMember> TaskRequiredMembers { get; set; }
+
     public virtual DbSet<TaskResponse> TaskResponses { get; set; }
 
     public virtual DbSet<User> Users { get; set; }
@@ -86,7 +84,7 @@ public partial class TodoSmartAlertsContext : DbContext
                 .HasConstraintName("FK_Forwarded_Task");
         });
 
-<<<<<<< HEAD
+
         //modelBuilder.Entity<GroupMember>(entity =>
         //{
         //    entity.HasKey(e => e.Id).HasName("PK__GroupMem__3214EC0784E9E556");
@@ -113,8 +111,7 @@ public partial class TodoSmartAlertsContext : DbContext
         //        .HasForeignKey(d => d.UserId)
         //        .HasConstraintName("FK_GroupMembers_User");
         //});
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
+
         modelBuilder.Entity<GroupMember>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__GroupMem__3214EC0784E9E556");
@@ -133,7 +130,7 @@ public partial class TodoSmartAlertsContext : DbContext
                 .IsUnicode(false)
                 .HasDefaultValue("Member");
 
-<<<<<<< HEAD
+
             // -------- TEMPORARY MEMBERSHIP --------
             // Default 0 keeps every pre-existing row permanent without a
             // data update; the DB default also protects inserts that do
@@ -154,8 +151,7 @@ public partial class TodoSmartAlertsContext : DbContext
                 .HasDatabaseName("IX_GroupMembers_ExpiresAtUtc")
                 .HasFilter("[ExpiresAtUtc] IS NOT NULL");
 
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
+
             entity.HasOne(d => d.Group).WithMany(p => p.GroupMembers)
                 .HasForeignKey(d => d.GroupId)
                 .HasConstraintName("FK_GroupMembers_Group");
@@ -434,7 +430,7 @@ public partial class TodoSmartAlertsContext : DbContext
                 .HasConstraintName("FK_UserSettings_User");
         });
 
-<<<<<<< HEAD
+
         modelBuilder.Entity<TaskRequiredMember>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK_TaskRequiredMembers");
@@ -472,8 +468,7 @@ public partial class TodoSmartAlertsContext : DbContext
         });
 
 
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
+
         OnModelCreatingPartial(modelBuilder);
     }
 

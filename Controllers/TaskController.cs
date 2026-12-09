@@ -4,17 +4,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using TODOLISTAPI.Models;
-<<<<<<< HEAD
 using TODOLISTAPI.Services;
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
 namespace TODOLISTAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-
     public class TaskController : ControllerBase
     {
         private readonly TodoSmartAlertsContext _context;
@@ -192,11 +188,7 @@ namespace TODOLISTAPI.Controllers
                     status = task.Status
                 });
             }
-<<<<<<< HEAD
             catch (Exception)
-=======
-            catch (Exception ex)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
             {
                 return StatusCode(500, new
                 {
@@ -218,14 +210,11 @@ namespace TODOLISTAPI.Controllers
                     return Unauthorized(new { success = false, message = "User is not authenticated." });
                 }
 
-<<<<<<< HEAD
                 // Temporary members disappear from every list the moment
                 // their 24 hours are up, including the badge count on the
                 // groups screen.
                 var utcNow = TemporaryMembers.NowUtc();
 
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 var groups = await _context.GroupsUsers
                     .Where(g => g.CreatedBy == userId.Value ||
                                 g.GroupMembers.Any(m => m.UserId == userId.Value))
@@ -237,7 +226,6 @@ namespace TODOLISTAPI.Controllers
                         name = g.Name,
                         createdBy = g.CreatedBy,
                         createdAt = g.CreatedAt,
-<<<<<<< HEAD
                         memberCount = g.GroupMembers.Count(m =>
                             !m.IsTemporary ||
                             (m.ExpiresAtUtc != null && m.ExpiresAtUtc > utcNow)),
@@ -246,10 +234,6 @@ namespace TODOLISTAPI.Controllers
                             !m.IsTemporary ||
                             (m.ExpiresAtUtc != null && m.ExpiresAtUtc > utcNow))
                         .Select(m => new
-=======
-                        memberCount = g.GroupMembers.Count(),
-                        members = g.GroupMembers.Select(m => new
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                         {
                             id = m.Id,
                             displayName = m.User != null
@@ -265,13 +249,9 @@ namespace TODOLISTAPI.Controllers
                             phone = m.User != null ? m.User.PhoneNumber : m.Phone,
                             role = m.Role,
                             userId = m.UserId,
-<<<<<<< HEAD
                             isRegistered = m.UserId != null,
                             isTemporary = m.IsTemporary,
                             expiresAtUtc = m.ExpiresAtUtc
-=======
-                            isRegistered = m.UserId != null
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                         }).ToList()
                     })
                     .ToListAsync();
@@ -368,11 +348,7 @@ namespace TODOLISTAPI.Controllers
                     data = tasks
                 });
             }
-<<<<<<< HEAD
             catch (Exception)
-=======
-            catch (Exception ex)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
             {
                 return StatusCode(500, new
                 {
@@ -554,11 +530,7 @@ namespace TODOLISTAPI.Controllers
                     data = tasks
                 });
             }
-<<<<<<< HEAD
             catch (Exception)
-=======
-            catch (Exception ex)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
             {
                 return StatusCode(500, new
                 {
@@ -784,11 +756,7 @@ namespace TODOLISTAPI.Controllers
                     taskId = id
                 });
             }
-<<<<<<< HEAD
             catch (Exception)
-=======
-            catch (Exception ex)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
             {
                 return StatusCode(500, new
                 {
@@ -1029,11 +997,7 @@ namespace TODOLISTAPI.Controllers
                     data = result
                 });
             }
-<<<<<<< HEAD
             catch (Exception)
-=======
-            catch (Exception ex)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
             {
                 return StatusCode(500, new
                 {
@@ -1267,11 +1231,7 @@ namespace TODOLISTAPI.Controllers
                     }
                 });
             }
-<<<<<<< HEAD
             catch (Exception)
-=======
-            catch (Exception ex)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
             {
                 return StatusCode(500, new
                 {
@@ -1362,11 +1322,7 @@ namespace TODOLISTAPI.Controllers
                     assignedToName = userName
                 });
             }
-<<<<<<< HEAD
             catch (Exception)
-=======
-            catch (Exception ex)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
             {
                 return StatusCode(500, new
                 {
@@ -1507,11 +1463,7 @@ namespace TODOLISTAPI.Controllers
                     ignoredByName = userName
                 });
             }
-<<<<<<< HEAD
             catch (Exception)
-=======
-            catch (Exception ex)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
             {
                 return StatusCode(500, new
                 {
@@ -1742,11 +1694,7 @@ namespace TODOLISTAPI.Controllers
                     alreadyMentionedUserIds = alreadyMentionedUserIds
                 });
             }
-<<<<<<< HEAD
             catch (Exception)
-=======
-            catch (Exception ex)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
             {
                 return StatusCode(500, new
                 {
@@ -1839,11 +1787,7 @@ namespace TODOLISTAPI.Controllers
                     data = mentions
                 });
             }
-<<<<<<< HEAD
             catch (Exception)
-=======
-            catch (Exception ex)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
             {
                 return StatusCode(500, new
                 {
@@ -1891,23 +1835,16 @@ namespace TODOLISTAPI.Controllers
                     return Forbid();
                 }
 
-<<<<<<< HEAD
                 var utcNow = TemporaryMembers.NowUtc();
 
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 var members = await (
                     from gm in _context.GroupMembers
                     join u in _context.Users
                         on gm.UserId equals u.Id into userJoin
                     from u in userJoin.DefaultIfEmpty()
-<<<<<<< HEAD
                     where gm.GroupId == groupId &&
                           (!gm.IsTemporary ||
                            (gm.ExpiresAtUtc != null && gm.ExpiresAtUtc > utcNow))
-=======
-                    where gm.GroupId == groupId
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                     select new
                     {
                         id = gm.Id,
@@ -1921,7 +1858,6 @@ namespace TODOLISTAPI.Controllers
                             ? u.PhoneNumber
                             : gm.Phone,
                         role = gm.Role,
-<<<<<<< HEAD
                         isRegistered = gm.UserId != null,
 
                         // Temporary membership: the dashboard renders the same
@@ -1931,9 +1867,6 @@ namespace TODOLISTAPI.Controllers
                         hoursRemaining = (!gm.IsTemporary || gm.ExpiresAtUtc == null)
                             ? (int?)null
                             : (int?)EF.Functions.DateDiffHour(utcNow, gm.ExpiresAtUtc.Value)
-=======
-                        isRegistered = gm.UserId != null
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                     }
                 ).ToListAsync();
 
@@ -2219,7 +2152,7 @@ namespace TODOLISTAPI.Controllers
         public List<int> MentionedUserIds { get; set; } = new List<int>();
     }
 }
-<<<<<<< HEAD
+
 
 
 
@@ -4448,5 +4381,4 @@ namespace TODOLISTAPI.Controllers
 //        public List<int> MentionedUserIds { get; set; } = new List<int>();
 //    }
 //}
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
+//>>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541

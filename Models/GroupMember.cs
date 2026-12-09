@@ -19,7 +19,6 @@ public partial class GroupMember
 
     public DateTime AddedAt { get; set; }
 
-<<<<<<< HEAD
     // ============================================================
     // TEMPORARY MEMBERSHIP  (auto-expiring group members)
     //
@@ -50,81 +49,7 @@ public partial class GroupMember
     // — that would change delete behaviour across the whole schema.
     public int? AddedBy { get; set; }
 
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
     public virtual GroupsUser Group { get; set; } = null!;
 
     public virtual User? User { get; set; }
 }
-<<<<<<< HEAD
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//using System;
-//using System.Collections.Generic;
-
-//namespace TODOLISTAPI.Models;
-
-//public partial class GroupMember
-//{
-//    public int Id { get; set; }
-
-//    public int GroupId { get; set; }
-
-//    public int? UserId { get; set; }
-
-//    public string? Name { get; set; }
-
-//    public string? Phone { get; set; }
-
-//    public string Role { get; set; } = null!;
-
-//    public DateTime AddedAt { get; set; }
-
-//    public virtual GroupsUser Group { get; set; } = null!;
-
-//    public virtual User? User { get; set; }
-//}
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541

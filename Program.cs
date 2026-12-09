@@ -2,25 +2,24 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-<<<<<<< HEAD
+
 using System.Threading.RateLimiting;
 using TODOLISTAPI.Models;
 using TODOLISTAPI.Services;
-=======
+
 using TODOLISTAPI.Models;
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 // =====================================================
 // KESTREL - LISTEN ON ALL NETWORK INTERFACES
 // =====================================================
-<<<<<<< HEAD
-=======
+
 // IMPORTANT:
 // 0.0.0.0 means the API accepts connections from:
 // localhost, LAN IP, phone, etc.
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
+
 builder.WebHost.UseUrls("http://0.0.0.0:5000");
 
 // =====================================================
@@ -29,15 +28,14 @@ builder.WebHost.UseUrls("http://0.0.0.0:5000");
 builder.Services.AddControllers();
 
 // =====================================================
-<<<<<<< HEAD
+
 // BACKGROUND SERVICES
 // =====================================================
 builder.Services.AddHostedService<TemporaryMemberSweeper>();
 builder.Services.AddHostedService<ContactRequestSchemaCheck>();
 
 // =====================================================
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
+
 // DATABASE
 // =====================================================
 builder.Services.AddDbContext<TodoSmartAlertsContext>(options =>
@@ -102,7 +100,7 @@ builder.Services.AddCors(options =>
 });
 
 // =====================================================
-<<<<<<< HEAD
+
 // RATE LIMITING
 // =====================================================
 builder.Services.AddRateLimiter(options =>
@@ -132,8 +130,7 @@ builder.Services.AddRateLimiter(options =>
 });
 
 // =====================================================
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
+
 // SWAGGER
 // =====================================================
 builder.Services.AddEndpointsApiExplorer();
@@ -160,13 +157,13 @@ app.UseSwaggerUI(options =>
 });
 
 // =====================================================
-<<<<<<< HEAD
+
 // MIDDLEWARE PIPELINE
 // =====================================================
 app.UseCors("AllowAll");
 app.UseRateLimiter();
 app.UseAuthentication();
-=======
+
 // CORS
 // =====================================================
 app.UseCors("AllowAll");
@@ -179,7 +176,7 @@ app.UseAuthentication();
 // =====================================================
 // AUTHORIZATION
 // =====================================================
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
+
 app.UseAuthorization();
 
 // =====================================================
@@ -206,7 +203,6 @@ app.Run();
 
 
 
-<<<<<<< HEAD
 
 
 
@@ -463,7 +459,7 @@ app.Run();
 ////app.MapControllers();
 
 ////app.Run();
-=======
+
 //var builder = WebApplication.CreateBuilder(args);
 
 //// Add services to the container.
@@ -487,4 +483,4 @@ app.Run();
 //app.MapControllers();
 
 //app.Run();
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
+

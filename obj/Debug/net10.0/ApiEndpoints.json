@@ -58,6 +58,85 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "TODOLISTAPI.Controllers.GroupArrivalController",
+    "Method": "GetArrivalStatus",
+    "RelativePath": "api/GroupArrival/{taskId}/arrival-status",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "taskId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TODOLISTAPI.Controllers.GroupArrivalController",
+    "Method": "CancelArrival",
+    "RelativePath": "api/GroupArrival/{taskId}/cancel-arrival",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "taskId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TODOLISTAPI.Controllers.GroupArrivalController",
+    "Method": "SubmitLocation",
+    "RelativePath": "api/GroupArrival/{taskId}/location-update",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "taskId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "model",
+        "Type": "TODOLISTAPI.Controllers.LocationUpdateDto",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TODOLISTAPI.Controllers.GroupArrivalController",
+    "Method": "ResetArrival",
+    "RelativePath": "api/GroupArrival/{taskId}/reset-arrival",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "taskId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TODOLISTAPI.Controllers.GroupArrivalController",
+    "Method": "GetActiveArrivals",
+    "RelativePath": "api/GroupArrival/active",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "TODOLISTAPI.Controllers.LocationReminderController",
     "Method": "GetLocationReminder",
     "RelativePath": "api/LocationReminder/{id}",
@@ -131,6 +210,48 @@
       {
         "Name": "model",
         "Type": "TODOLISTAPI.Controllers.AddGroupMemberDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TODOLISTAPI.Controllers.ManagmentController",
+    "Method": "AddTemporaryMember",
+    "RelativePath": "api/Managment/{groupId}/members/temporary",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "groupId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "model",
+        "Type": "TODOLISTAPI.Controllers.AddTemporaryGroupMemberDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "TODOLISTAPI.Controllers.ManagmentController",
+    "Method": "RemoveTemporaryMember",
+    "RelativePath": "api/Managment/{groupId}/members/temporary/{memberId}",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "groupId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "memberId",
+        "Type": "System.Int32",
         "IsRequired": true
       }
     ],

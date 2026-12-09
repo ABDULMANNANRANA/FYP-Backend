@@ -8,7 +8,6 @@ using TODOLISTAPI.Models;
 
 namespace TODOLISTAPI.Controllers
 {
-<<<<<<< HEAD
     // ============================================================
     // MANAGEMENT API — creating and editing the things that carry
     // work between people: tasks, groups, group members, forwards.
@@ -34,8 +33,6 @@ namespace TODOLISTAPI.Controllers
     //   6. Consistent 401 semantics, and DB errors now surface as 500
     //      with a logged exception instead of a bare 500 blob.
     // ============================================================
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
@@ -48,7 +45,6 @@ namespace TODOLISTAPI.Controllers
             _context = context;
         }
 
-<<<<<<< HEAD
         // Max members per group, including the creator.
         private const int MaxGroupMembers = 10;
 
@@ -60,8 +56,6 @@ namespace TODOLISTAPI.Controllers
         // ============================================================
         // CURRENT USER
         // ============================================================
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
         private bool TryGetCurrentUserId(out int userId)
         {
             userId = 0;
@@ -75,7 +69,6 @@ namespace TODOLISTAPI.Controllers
 
             return int.TryParse(userIdClaim, out userId);
         }
-<<<<<<< HEAD
 
         // ============================================================
         // GROUPS THE CALLER MAY ACT IN
@@ -161,8 +154,6 @@ namespace TODOLISTAPI.Controllers
         // POST: api/Managment/{groupId}/members
         // Adds a PERMANENT member (existing behaviour, now temp-aware).
         // ============================================================
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
         [HttpPost("{groupId}/members")]
         public async Task<IActionResult> AddMember(int groupId, [FromBody] AddGroupMemberDto model)
         {
@@ -216,7 +207,6 @@ namespace TODOLISTAPI.Controllers
                     });
                 }
 
-<<<<<<< HEAD
                 var utcNow = TemporaryMembers.NowUtc();
 
                 bool canAddMembers = group.CreatedBy == loggedInUserId ||
@@ -224,19 +214,12 @@ namespace TODOLISTAPI.Controllers
                         .Where(x => x.GroupId == groupId && x.UserId == loggedInUserId)
                         .WhereLive(utcNow)
                         .AnyAsync();
-=======
-                bool canAddMembers = group.CreatedBy == loggedInUserId ||
-                    await _context.GroupMembers.AnyAsync(x =>
-                        x.GroupId == groupId &&
-                        x.UserId == loggedInUserId);
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                 if (!canAddMembers)
                 {
                     return Forbid();
                 }
 
-<<<<<<< HEAD
                 // ---- CAP: LIVE members only --------------------------------
                 // An expired guest is no longer a member, even if the
                 // sweeper has not reclaimed the row yet.
@@ -244,12 +227,6 @@ namespace TODOLISTAPI.Controllers
                     .Where(x => x.GroupId == groupId)
                     .WhereLive(utcNow)
                     .CountAsync();
-=======
-                const int MaxGroupMembers = 10;
-
-                int currentMemberCount = await _context.GroupMembers
-                    .CountAsync(x => x.GroupId == groupId);
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                 if (currentMemberCount >= MaxGroupMembers)
                 {
@@ -263,23 +240,6 @@ namespace TODOLISTAPI.Controllers
 
                 string phone = model.Phone?.Trim() ?? "";
 
-<<<<<<< HEAD
-=======
-                bool phoneExists = await _context.GroupMembers
-                    .AnyAsync(x =>
-                        x.GroupId == groupId &&
-                        x.Phone == phone);
-
-                if (phoneExists)
-                {
-                    return BadRequest(new
-                    {
-                        success = false,
-                        message = "This phone number already exists in the selected group."
-                    });
-                }
-
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 if (model.UserId.HasValue)
                 {
                     var selectedUser = await _context.Users
@@ -294,7 +254,6 @@ namespace TODOLISTAPI.Controllers
                         });
                     }
 
-<<<<<<< HEAD
                     // FIXED: only derive the display name when the caller did
                     // not supply one. The old code overwrote the submitted
                     // name unconditionally, so a registered member could never
@@ -311,14 +270,6 @@ namespace TODOLISTAPI.Controllers
                         .Where(x => x.GroupId == groupId)
                         .WhereLive(utcNow)
                         .AnyAsync(x => x.UserId == model.UserId.Value);
-=======
-                    model.Name = $"{selectedUser.FirstName} {selectedUser.LastName}".Trim();
-                    phone = selectedUser.PhoneNumber ?? phone;
-                    bool alreadyMember = await _context.GroupMembers
-                        .AnyAsync(x =>
-                            x.GroupId == groupId &&
-                            x.UserId == model.UserId.Value);
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                     if (alreadyMember)
                     {
@@ -329,7 +280,6 @@ namespace TODOLISTAPI.Controllers
                         });
                     }
                 }
-<<<<<<< HEAD
                 else
                 {
                     // Duplicate phone: only live rows count, so a guest whose
@@ -348,8 +298,6 @@ namespace TODOLISTAPI.Controllers
                         });
                     }
                 }
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                 var member = new GroupMember
                 {
@@ -358,14 +306,10 @@ namespace TODOLISTAPI.Controllers
                     Name = model.Name.Trim(),
                     Phone = phone,
                     Role = "Member",
-<<<<<<< HEAD
                     AddedAt = DateTime.Now,
                     IsTemporary = false,
                     ExpiresAtUtc = null,
                     AddedBy = loggedInUserId
-=======
-                    AddedAt = DateTime.Now
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 };
 
                 _context.GroupMembers.Add(member);
@@ -384,7 +328,6 @@ namespace TODOLISTAPI.Controllers
                         name = member.Name,
                         phone = member.Phone,
                         role = member.Role,
-<<<<<<< HEAD
                         isRegistered = member.UserId != null,
 
                         // Temporary membership fields, always present so the
@@ -392,20 +335,13 @@ namespace TODOLISTAPI.Controllers
                         isTemporary = false,
                         expiresAtUtc = (DateTime?)null,
                         hoursRemaining = (int?)null
-=======
-                        isRegistered = member.UserId != null
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                     }
                 });
             }
             catch (Exception ex)
             {
-<<<<<<< HEAD
                 Logger.LogError(ex, "AddMember failed for group {GroupId}", groupId);
 
-=======
-                HttpContext.RequestServices.GetRequiredService<ILogger<ManagmentController>>().LogError(ex, "Request failed");
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 return StatusCode(500, new
                 {
                     success = false,
@@ -414,7 +350,6 @@ namespace TODOLISTAPI.Controllers
             }
         }
 
-<<<<<<< HEAD
         // ============================================================
         // POST: api/Managment/{groupId}/members/temporary
         //
@@ -1106,13 +1041,6 @@ namespace TODOLISTAPI.Controllers
             var directory = await TaskRecipientDirectory.LoadAsync(
                 _context, userId, cancellationToken);
 
-=======
-        [HttpGet("task-recipients")]
-        public async Task<IActionResult> GetTaskRecipients(CancellationToken cancellationToken)
-        {
-            if (!TryGetCurrentUserId(out int userId)) return Unauthorized();
-            var directory = await TaskRecipientDirectory.LoadAsync(_context, userId, cancellationToken);
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
             return Ok(new
             {
                 success = true,
@@ -1125,7 +1053,6 @@ namespace TODOLISTAPI.Controllers
             });
         }
 
-<<<<<<< HEAD
 
         // ############################################################
         // ##  TASKS                                                  ##
@@ -1136,8 +1063,6 @@ namespace TODOLISTAPI.Controllers
         // Creates a task. Every validation from the original is kept;
         // the authorisation allow-list is the shared one.
         // ============================================================
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
         [HttpPost("task")]
         public async Task<IActionResult> CreateTask([FromBody] CreateTaskDto model)
         {
@@ -1152,7 +1077,6 @@ namespace TODOLISTAPI.Controllers
                     });
                 }
 
-<<<<<<< HEAD
                 // -------------------- field validation --------------------
                 if (model.Title?.Trim().Length > MaxTitleLength)
                 {
@@ -1163,10 +1087,6 @@ namespace TODOLISTAPI.Controllers
                     });
                 }
 
-=======
-                if (model.Title?.Trim().Length > 300)
-                    return BadRequest(new { success = false, message = "Title must be 300 characters or fewer." });
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 if (string.IsNullOrWhiteSpace(model.Title))
                 {
                     return BadRequest(new
@@ -1267,7 +1187,6 @@ namespace TODOLISTAPI.Controllers
                 }
 
                 if (model.GroupId.HasValue && model.AssignedTo.HasValue)
-<<<<<<< HEAD
                 {
                     return BadRequest(new
                     {
@@ -1293,31 +1212,6 @@ namespace TODOLISTAPI.Controllers
                 var utcNow = TemporaryMembers.NowUtc();
 
                 // -------------------- group authorisation --------------------
-=======
-                    return BadRequest(new { success = false, message = "Select either one contact or one group, not both." });
-                if (model.AssignedTo is <= 0)
-                    return BadRequest(new { success = false, message = "AssignedTo must be a valid user ID." });
-                int? assignedTo = model.AssignedTo == loggedInUserId ? null : model.AssignedTo;
-                if (assignedTo.HasValue)
-                {
-                    var directory = await TaskRecipientDirectory.LoadAsync(_context, loggedInUserId, HttpContext.RequestAborted);
-                    if (!directory.Contacts.Any(c => c.UserId == assignedTo.Value))
-                        return StatusCode(403, new { success = false, message = "Select an active registered contact from your contact list." });
-                }
-                var mentionIds = (model.MentionedUserIds ?? new List<int>()).Distinct().ToList();
-                if (mentionIds.Count > 0)
-                {
-                    if (!model.GroupId.HasValue || mentionIds.Contains(loggedInUserId) || mentionIds.Any(id => id <= 0))
-                        return BadRequest(new { success = false, message = "Mentions must be other registered members of the selected group." });
-                    var validMentionIds = await _context.GroupMembers
-                        .Where(m => m.GroupId == model.GroupId.Value && m.UserId.HasValue &&
-                            mentionIds.Contains(m.UserId.Value) && m.User != null && m.User.IsActive == true)
-                        .Select(m => m.UserId!.Value).Distinct().ToListAsync();
-                    if (validMentionIds.Count != mentionIds.Count)
-                        return BadRequest(new { success = false, message = "One or more mentioned users are not active members of the selected group." });
-                }
-
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 if (model.GroupId.HasValue)
                 {
                     bool groupExists = await _context.GroupsUsers
@@ -1331,7 +1225,6 @@ namespace TODOLISTAPI.Controllers
                             message = "Selected group does not exist."
                         });
                     }
-<<<<<<< HEAD
 
                     bool canUseGroup = await AccessibleGroupIds(loggedInUserId, utcNow)
                         .AnyAsync(id => id == model.GroupId.Value);
@@ -1402,18 +1295,6 @@ namespace TODOLISTAPI.Controllers
                     await _context.Database.BeginTransactionAsync();
 
                 var isTimeBased = model.IsTimeBased.Value;
-=======
-                }
-
-                if (model.GroupId.HasValue && !await _context.GroupsUsers.AnyAsync(g =>
-                    g.Id == model.GroupId.Value && (g.CreatedBy == loggedInUserId ||
-                    g.GroupMembers.Any(m => m.UserId == loggedInUserId))))
-                    return Forbid();
-
-                await using var transaction = await _context.Database.BeginTransactionAsync();
-                var isTimeBased = model.IsTimeBased.Value;
-                TimeOnly? dueTime = isTimeBased ? model.DueTime : null;
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                 var task = new Models.Task
                 {
@@ -1423,11 +1304,7 @@ namespace TODOLISTAPI.Controllers
                     IsTimeBased = isTimeBased,
 
                     DueDate = model.DueDate,
-<<<<<<< HEAD
                     DueTime = isTimeBased ? model.DueTime : null,
-=======
-                    DueTime = dueTime,
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                     GroupId = model.GroupId,
 
@@ -1451,15 +1328,11 @@ namespace TODOLISTAPI.Controllers
 
                 var creator = await _context.Users.AsNoTracking()
                     .FirstOrDefaultAsync(u => u.Id == loggedInUserId);
-<<<<<<< HEAD
 
                 var creatorName = creator == null
                     ? "A contact"
                     : $"{creator.FirstName} {creator.LastName}".Trim();
 
-=======
-                var creatorName = creator == null ? "A contact" : $"{creator.FirstName} {creator.LastName}".Trim();
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 if (task.GroupId != null)
                 {
                     var groupName = await _context.GroupsUsers
@@ -1468,24 +1341,16 @@ namespace TODOLISTAPI.Controllers
                         .FirstOrDefaultAsync();
 
                     var memberIds = await _context.GroupMembers
-<<<<<<< HEAD
                         .Where(m => m.GroupId == task.GroupId.Value &&
                                     m.UserId != null &&
                                     m.UserId != loggedInUserId)
                         .WhereLive(utcNow)
-=======
-                        .Where(m =>
-                            m.GroupId == task.GroupId.Value &&
-                            m.UserId != null &&
-                            m.UserId != loggedInUserId)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                         .Select(m => m.UserId!.Value)
                         .Distinct()
                         .ToListAsync();
 
                     foreach (var receiverId in memberIds)
                     {
-<<<<<<< HEAD
                         QueueNotification(
                             task.Id,
                             receiverId,
@@ -1516,52 +1381,6 @@ namespace TODOLISTAPI.Controllers
                         $"You created the task \"{task.Title}\" for yourself.");
                 }
 
-=======
-                        _context.Notifications.Add(new Notification
-                        {
-                            TaskId = task.Id,
-                            UserId = receiverId,
-                            SenderId = loggedInUserId,
-                            Type = "TaskCreated",
-                            Message =
-                                $"{creatorName} created the task \"{task.Title}\"" +
-                                (string.IsNullOrWhiteSpace(groupName)
-                                    ? "."
-                                    : $" in group \"{groupName}\"."),
-                            IsRead = false,
-                            SentAt = DateTime.Now
-                        });
-                    }
-
-                }
-                else if (assignedTo.HasValue)
-                {
-                    _context.Notifications.Add(new Notification
-                    {
-                        TaskId = task.Id,
-                        UserId = assignedTo.Value,
-                        SenderId = loggedInUserId,
-                        Type = "TaskAssigned",
-                        Message = $"{creatorName} assigned the task \"{task.Title}\" to you.",
-                        IsRead = false,
-                        SentAt = DateTime.Now
-                    });
-                }
-                else
-                {
-
-                    _context.Notifications.Add(new Notification
-                    {
-                        TaskId = task.Id,
-                        UserId = loggedInUserId,
-                        SenderId = loggedInUserId,
-                        Type = "TaskCreated",
-                        Message = $"You created the task \"{task.Title}\" for yourself.",
-                        IsRead = false,
-                        SentAt = DateTime.Now
-                    });
-                }
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 foreach (var mentionedUserId in mentionIds)
                 {
                     _context.TaskMentions.Add(new TaskMention
@@ -1571,7 +1390,6 @@ namespace TODOLISTAPI.Controllers
                         MentionedBy = loggedInUserId,
                         MentionedAt = DateTime.Now
                     });
-<<<<<<< HEAD
 
                     QueueNotification(
                         task.Id,
@@ -1584,21 +1402,6 @@ namespace TODOLISTAPI.Controllers
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-=======
-                    _context.Notifications.Add(new Notification
-                    {
-                        TaskId = task.Id,
-                        UserId = mentionedUserId,
-                        SenderId = loggedInUserId,
-                        Type = "Mention",
-                        IsRead = false,
-                        SentAt = DateTime.Now,
-                        Message = $"{creatorName} mentioned you in task \"{task.Title}\"."
-                    });
-                }
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 return Ok(new
                 {
                     success = true,
@@ -1626,170 +1429,7 @@ namespace TODOLISTAPI.Controllers
             }
             catch (Exception ex)
             {
-<<<<<<< HEAD
                 Logger.LogError(ex, "CreateTask failed");
-=======
-                HttpContext.RequestServices.GetRequiredService<ILogger<ManagmentController>>().LogError(ex, "Request failed");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "The request could not be completed. Please try again."
-                });
-            }
-        }
-        [HttpPost("group")]
-        public async Task<IActionResult> CreateGroup([FromBody] CreateGroupRequest request)
-        {
-            if (request == null)
-            {
-                return BadRequest(new
-                {
-                    success = false,
-                    message = "Request body is required."
-                });
-            }
-
-            if (string.IsNullOrWhiteSpace(request.Name))
-            {
-                return BadRequest(new
-                {
-                    success = false,
-                    message = "Group name is required."
-                });
-            }
-
-            if (!TryGetCurrentUserId(out int currentUserId))
-            {
-                return Unauthorized(new
-                {
-                    success = false,
-                    message = "Invalid token."
-                });
-            }
-
-            const int MaxGroupMembers = 10;
-
-            int requestedMembers = 1
-                + (request.MemberUserIds?.Distinct()
-                    .Count(id => id != currentUserId) ?? 0)
-                + (request.ExternalMembers?
-                    .Count(e => e != null && !string.IsNullOrWhiteSpace(e.Name)) ?? 0);
-
-            if (requestedMembers > MaxGroupMembers)
-            {
-                return BadRequest(new
-                {
-                    success = false,
-                    code = "GROUP_LIMIT_EXCEEDED",
-                    message = "A group can have a maximum of 10 members, including you."
-                });
-            }
-
-            using var transaction =
-                await _context.Database.BeginTransactionAsync();
-
-            try
-            {
-                var group = new GroupsUser
-                {
-                    Name = request.Name.Trim(),
-                    CreatedBy = currentUserId,
-                    CreatedAt = DateTime.Now
-                };
-
-                _context.GroupsUsers.Add(group);
-
-                await _context.SaveChangesAsync();
-
-                var adminMember = new GroupMember
-                {
-                    GroupId = group.Id,
-                    UserId = currentUserId,
-                    Role = "Admin",
-                    AddedAt = DateTime.Now
-                };
-
-                _context.GroupMembers.Add(adminMember);
-
-                if (request.MemberUserIds != null &&
-                    request.MemberUserIds.Any())
-                {
-                    foreach (var memberId in request.MemberUserIds.Distinct())
-                    {
-                        if (memberId == currentUserId)
-                            continue;
-
-                        bool userExists = await _context.Users
-                            .AnyAsync(x => x.Id == memberId);
-
-                        if (!userExists)
-                            continue;
-
-                        bool alreadyMember =
-                            await _context.GroupMembers.AnyAsync(x =>
-                                x.GroupId == group.Id &&
-                                x.UserId == memberId);
-
-                        if (alreadyMember)
-                            continue;
-
-                        _context.GroupMembers.Add(new GroupMember
-                        {
-                            GroupId = group.Id,
-                            UserId = memberId,
-                            Role = "Member",
-                            AddedAt = DateTime.Now
-                        });
-                    }
-                }
-
-                if (request.ExternalMembers != null &&
-                    request.ExternalMembers.Any())
-                {
-                    foreach (var member in request.ExternalMembers)
-                    {
-                        if (member == null ||
-                            string.IsNullOrWhiteSpace(member.Name))
-                        {
-                            continue;
-                        }
-
-                        _context.GroupMembers.Add(new GroupMember
-                        {
-                            GroupId = group.Id,
-                            UserId = null,
-                            Name = member.Name.Trim(),
-                            Phone = string.IsNullOrWhiteSpace(member.Phone)
-                                ? null
-                                : member.Phone.Trim(),
-                            Role = "Member",
-                            AddedAt = DateTime.Now
-                        });
-                    }
-                }
-
-                await _context.SaveChangesAsync();
-
-                await transaction.CommitAsync();
-
-                return Ok(new
-                {
-                    success = true,
-                    message = "Group created successfully.",
-                    data = new
-                    {
-                        groupId = group.Id,
-                        groupName = group.Name,
-                        createdBy = group.CreatedBy,
-                        createdAt = group.CreatedAt
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                HttpContext.RequestServices.GetRequiredService<ILogger<ManagmentController>>().LogError(ex, "Request failed");
-                await transaction.RollbackAsync();
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                 return StatusCode(500, new
                 {
@@ -1799,13 +1439,10 @@ namespace TODOLISTAPI.Controllers
             }
         }
 
-<<<<<<< HEAD
         // ============================================================
         // PUT: api/Managment/{id}
         // Edits a task. Creator only, exactly as before.
         // ============================================================
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateTask(int id, [FromBody] UpdateTaskRequest request)
         {
@@ -1820,7 +1457,6 @@ namespace TODOLISTAPI.Controllers
                     });
                 }
 
-<<<<<<< HEAD
                 if (request.Title?.Trim().Length > MaxTitleLength)
                 {
                     return BadRequest(new
@@ -1830,10 +1466,6 @@ namespace TODOLISTAPI.Controllers
                     });
                 }
 
-=======
-                if (request.Title?.Trim().Length > 300)
-                    return BadRequest(new { success = false, message = "Title must be 300 characters or fewer." });
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 if (string.IsNullOrWhiteSpace(request.Title))
                 {
                     return BadRequest(new
@@ -1916,13 +1548,7 @@ namespace TODOLISTAPI.Controllers
                 }
 
                 var task = await _context.Tasks
-<<<<<<< HEAD
                     .FirstOrDefaultAsync(x => x.Id == id && x.CreatedBy == currentUserId);
-=======
-                    .FirstOrDefaultAsync(x =>
-                        x.Id == id &&
-                        x.CreatedBy == currentUserId);
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                 if (task == null)
                 {
@@ -1934,25 +1560,15 @@ namespace TODOLISTAPI.Controllers
                 }
 
                 task.Title = request.Title.Trim();
-<<<<<<< HEAD
                 task.Description = request.Description.Trim();
                 task.DueDate = request.DueDate ?? task.DueDate;
-=======
 
-                task.Description = request.Description.Trim();
-
-                task.DueDate = request.DueDate ?? task.DueDate;
-
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 task.IsTimeBased = request.IsTimeBased;
 
                 task.Latitude = request.Latitude;
                 task.Longitude = request.Longitude;
-<<<<<<< HEAD
 
                 // A task with no place can no longer have a geofence.
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 if (request.Latitude == null || request.Longitude == null)
                 {
                     task.GeofenceEnabled = false;
@@ -1968,87 +1584,45 @@ namespace TODOLISTAPI.Controllers
                     task.GeofenceEnabled = request.GeofenceEnabled.Value;
                 }
 
-<<<<<<< HEAD
                 task.DueTime = request.IsTimeBased ? request.DueTime : null;
-=======
-                if (request.IsTimeBased)
-                {
-                    task.DueTime = request.DueTime;
-                }
-                else
-                {
-                    task.DueTime = null;
-                }
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                 task.UpdatedAt = DateTime.Now;
 
                 var editor = await _context.Users.AsNoTracking()
                     .FirstOrDefaultAsync(u => u.Id == currentUserId);
-<<<<<<< HEAD
 
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 var editorName = editor == null
                     ? "A contact"
                     : $"{editor.FirstName} {editor.LastName}".Trim();
 
-<<<<<<< HEAD
                 var utcNow = TemporaryMembers.NowUtc();
 
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 var updateReceivers = new List<int>();
 
                 if (task.GroupId != null)
                 {
                     updateReceivers = await _context.GroupMembers
-<<<<<<< HEAD
                         .Where(m => m.GroupId == task.GroupId.Value &&
                                     m.UserId != null &&
                                     m.UserId != currentUserId)
                         .WhereLive(utcNow)
-=======
-                        .Where(m =>
-                            m.GroupId == task.GroupId.Value &&
-                            m.UserId != null &&
-                            m.UserId != currentUserId)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                         .Select(m => m.UserId!.Value)
                         .Distinct()
                         .ToListAsync();
                 }
-<<<<<<< HEAD
                 else if (task.AssignedTo != null && task.AssignedTo != currentUserId)
-=======
-                else if (task.AssignedTo != null &&
-                         task.AssignedTo != currentUserId)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 {
                     updateReceivers.Add(task.AssignedTo.Value);
                 }
 
                 foreach (var receiverId in updateReceivers)
                 {
-<<<<<<< HEAD
                     QueueNotification(
                         task.Id,
                         receiverId,
                         currentUserId,
                         "TaskUpdated",
                         $"{editorName} updated the task \"{task.Title}\".");
-=======
-                    _context.Notifications.Add(new Notification
-                    {
-                        TaskId = task.Id,
-                        UserId = receiverId,
-                        SenderId = currentUserId,
-                        Type = "TaskUpdated",
-                        Message = $"{editorName} updated the task \"{task.Title}\".",
-                        IsRead = false,
-                        SentAt = DateTime.Now
-                    });
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 }
 
                 await _context.SaveChangesAsync();
@@ -2075,12 +1649,8 @@ namespace TODOLISTAPI.Controllers
             }
             catch (Exception ex)
             {
-<<<<<<< HEAD
                 Logger.LogError(ex, "UpdateTask failed for task {TaskId}", id);
 
-=======
-                HttpContext.RequestServices.GetRequiredService<ILogger<ManagmentController>>().LogError(ex, "Request failed");
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 return StatusCode(500, new
                 {
                     success = false,
@@ -2089,7 +1659,6 @@ namespace TODOLISTAPI.Controllers
             }
         }
 
-<<<<<<< HEAD
 
         // ############################################################
         // ##  GROUPS                                                 ##
@@ -2283,8 +1852,6 @@ namespace TODOLISTAPI.Controllers
         // (copy, recipient) pair, which the done/ignore/forward-status
         // logic depends on. Do not "simplify" that away.
         // ============================================================
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
         [HttpPost("{taskId}/forward")]
         public async Task<IActionResult> ForwardTask(int taskId, [FromBody] ForwardTaskRequest request)
         {
@@ -2310,7 +1877,6 @@ namespace TODOLISTAPI.Controllers
                     });
                 }
 
-<<<<<<< HEAD
                 var utcNow = TemporaryMembers.NowUtc();
 
                 // Caller must be able to see the task at all.
@@ -2322,21 +1888,6 @@ namespace TODOLISTAPI.Controllers
                         (x.CreatedBy == currentUserId ||
                          x.AssignedTo == currentUserId ||
                          (x.GroupId != null && accessibleGroups.Contains(x.GroupId.Value))));
-=======
-                var task = await _context.Tasks
-                    .FirstOrDefaultAsync(x =>
-                        x.Id == taskId &&
-                        (
-                            x.CreatedBy == currentUserId ||
-                            x.AssignedTo == currentUserId ||
-                            (
-                                x.GroupId != null &&
-                                _context.GroupMembers.Any(m =>
-                                    m.GroupId == x.GroupId &&
-                                    m.UserId == currentUserId)
-                            )
-                        ));
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                 if (task == null)
                 {
@@ -2357,7 +1908,6 @@ namespace TODOLISTAPI.Controllers
                     });
                 }
 
-<<<<<<< HEAD
                 // ---- AUTHORISATION: who may receive this? ----
                 var allowed = await AllowedRecipientIdsAsync(
                     currentUserId, task.GroupId, HttpContext.RequestAborted);
@@ -2391,17 +1941,12 @@ namespace TODOLISTAPI.Controllers
                 }
 
                 await using var transaction = await _context.Database.BeginTransactionAsync();
-=======
-                using var transaction =
-                    await _context.Database.BeginTransactionAsync();
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                 try
                 {
                     int forwardedCount = 0;
                     var forwardedAt = DateTime.Now;
 
-<<<<<<< HEAD
                     foreach (int userId in requested)
                     {
                         bool userActive = await _context.Users
@@ -2419,26 +1964,6 @@ namespace TODOLISTAPI.Controllers
                         {
                             continue;
                         }
-=======
-                    foreach (int userId in request.ToUserIds.Distinct())
-                    {
-                        if (userId == currentUserId)
-                            continue;
-
-                        bool userExists = await _context.Users
-                            .AnyAsync(x => x.Id == userId && x.IsActive == true);
-
-                        if (!userExists)
-                            continue;
-
-                        bool alreadyForwarded =
-                            await _context.ForwardedTasks.AnyAsync(x =>
-                                x.OriginalTaskId == taskId &&
-                                x.ForwardedTo == userId);
-
-                        if (alreadyForwarded)
-                            continue;
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                         var copy = new Models.Task
                         {
@@ -2462,7 +1987,6 @@ namespace TODOLISTAPI.Controllers
                         _context.Tasks.Add(copy);
                         await _context.SaveChangesAsync();
 
-<<<<<<< HEAD
                         // Pair 1: original task -> recipient.
                         _context.ForwardedTasks.Add(new ForwardedTask
                         {
@@ -2489,69 +2013,24 @@ namespace TODOLISTAPI.Controllers
                             currentUserId,
                             "TaskForwarded",
                             $"A task \"{task.Title}\" has been forwarded to you.");
-=======
-                        _context.ForwardedTasks.Add(
-                            new ForwardedTask
-                            {
-                                OriginalTaskId = taskId,
-                                ForwardedBy = currentUserId,
-                                ForwardedTo = userId,
-                                ForwardedAt = forwardedAt
-                            });
-
-                        _context.ForwardedTasks.Add(
-                            new ForwardedTask
-                            {
-                                OriginalTaskId = copy.Id,
-                                ForwardedBy = currentUserId,
-                                ForwardedTo = userId,
-                                ForwardedAt = forwardedAt
-                            });
-
-                        _context.Notifications.Add(
-                            new Notification
-                            {
-                                TaskId = copy.Id,
-                                UserId = userId,
-                                SenderId = currentUserId,
-                                Type = "TaskForwarded",
-                                Message =
-                                    $"A task \"{task.Title}\" has been forwarded to you.",
-                                IsRead = false,
-                                SentAt = forwardedAt
-                            });
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                         forwardedCount++;
                     }
 
                     await _context.SaveChangesAsync();
-<<<<<<< HEAD
-=======
-
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                     await transaction.CommitAsync();
 
                     return Ok(new
                     {
                         success = true,
-<<<<<<< HEAD
                         message = $"{forwardedCount} task(s) forwarded successfully.",
                         data = new { forwardedCount }
-=======
-                        message =
-                            $"{forwardedCount} task(s) forwarded successfully."
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                     });
                 }
                 catch (Exception ex)
                 {
-<<<<<<< HEAD
                     Logger.LogError(ex, "ForwardTask failed for task {TaskId}", taskId);
 
-=======
-                    HttpContext.RequestServices.GetRequiredService<ILogger<ManagmentController>>().LogError(ex, "Request failed");
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                     await transaction.RollbackAsync();
 
                     return StatusCode(500, new
@@ -2563,12 +2042,8 @@ namespace TODOLISTAPI.Controllers
             }
             catch (Exception ex)
             {
-<<<<<<< HEAD
                 Logger.LogError(ex, "ForwardTask failed for task {TaskId}", taskId);
 
-=======
-                HttpContext.RequestServices.GetRequiredService<ILogger<ManagmentController>>().LogError(ex, "Request failed");
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 return StatusCode(500, new
                 {
                     success = false,
@@ -2577,13 +2052,10 @@ namespace TODOLISTAPI.Controllers
             }
         }
 
-<<<<<<< HEAD
         // ============================================================
         // GET: api/Managment/{taskId}/forward-status
         // Per-recipient delivery state for the caller's forwards.
         // ============================================================
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
         [HttpGet("{taskId}/forward-status")]
         public async Task<IActionResult> GetForwardStatus(int taskId)
         {
@@ -2598,7 +2070,6 @@ namespace TODOLISTAPI.Controllers
                     });
                 }
 
-<<<<<<< HEAD
                 var utcNow = TemporaryMembers.NowUtc();
                 var accessibleGroups = AccessibleGroupIds(currentUserId, utcNow);
 
@@ -2608,21 +2079,6 @@ namespace TODOLISTAPI.Controllers
                         (t.CreatedBy == currentUserId ||
                          t.AssignedTo == currentUserId ||
                          (t.GroupId != null && accessibleGroups.Contains(t.GroupId.Value))));
-=======
-                bool canAccessTask = await _context.Tasks
-                    .AnyAsync(t =>
-                        t.Id == taskId &&
-                        (
-                            t.CreatedBy == currentUserId ||
-                            t.AssignedTo == currentUserId ||
-                            (
-                                t.GroupId != null &&
-                                _context.GroupMembers.Any(m =>
-                                    m.GroupId == t.GroupId &&
-                                    m.UserId == currentUserId)
-                            )
-                        ));
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                 if (!canAccessTask)
                 {
@@ -2634,13 +2090,7 @@ namespace TODOLISTAPI.Controllers
                 }
 
                 var auditRows = await _context.ForwardedTasks
-<<<<<<< HEAD
                     .Where(f => f.OriginalTaskId == taskId && f.ForwardedBy == currentUserId)
-=======
-                    .Where(f =>
-                        f.OriginalTaskId == taskId &&
-                        f.ForwardedBy == currentUserId)
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                     .OrderBy(f => f.Id)
                     .ToListAsync();
 
@@ -2648,11 +2098,7 @@ namespace TODOLISTAPI.Controllers
 
                 foreach (var audit in auditRows)
                 {
-<<<<<<< HEAD
                     // Find the delivery row for this recipient (the copy pair).
-=======
-
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                     var delivery = await (
                         from d in _context.ForwardedTasks
                         join copyTask in _context.Tasks
@@ -2674,7 +2120,6 @@ namespace TODOLISTAPI.Controllers
                             .FirstOrDefaultAsync(t => t.Id == delivery.OriginalTaskId);
                     }
 
-<<<<<<< HEAD
                     var receiver = await _context.Users.AsNoTracking()
                         .FirstOrDefaultAsync(u => u.Id == audit.ForwardedTo);
 
@@ -2683,29 +2128,11 @@ namespace TODOLISTAPI.Controllers
                         : "Unknown";
 
                     var status = copy?.Status ?? "Pending";
-=======
-                    var receiver = await _context.Users
-                        .FirstOrDefaultAsync(u => u.Id == audit.ForwardedTo);
-
-                    var receiverName = receiver != null
-                        ? ($"{receiver.FirstName} {receiver.LastName}").Trim()
-                        : "Unknown";
-
-                    var status = copy != null
-                        ? (copy.Status ?? "Pending")
-                        : "Pending";
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
                     recipients.Add(new
                     {
                         userId = audit.ForwardedTo,
-<<<<<<< HEAD
                         name = string.IsNullOrWhiteSpace(receiverName) ? "User" : receiverName,
-=======
-                        name = string.IsNullOrWhiteSpace(receiverName)
-                            ? "User"
-                            : receiverName,
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                         forwardedAt = audit.ForwardedAt,
                         status,
                         copyTaskId = copy?.Id,
@@ -2724,12 +2151,8 @@ namespace TODOLISTAPI.Controllers
             }
             catch (Exception ex)
             {
-<<<<<<< HEAD
                 Logger.LogError(ex, "GetForwardStatus failed for task {TaskId}", taskId);
 
-=======
-                HttpContext.RequestServices.GetRequiredService<ILogger<ManagmentController>>().LogError(ex, "Request failed");
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
                 return StatusCode(500, new
                 {
                     success = false,
@@ -2737,265 +2160,29 @@ namespace TODOLISTAPI.Controllers
                 });
             }
         }
-<<<<<<< HEAD
     }
 
     // ############################################################
     // ##  REQUEST / RESPONSE DTOs                                ##
     // ############################################################
-=======
-
-        [HttpPut("group/{groupId}/members/{memberId}")]
-        public async Task<IActionResult> UpdateGroupMember(int groupId, int memberId, [FromBody] UpdateGroupMemberDto model)
-        {
-            try
-            {
-                if (!TryGetCurrentUserId(out int currentUserId))
-                {
-                    return Unauthorized(new
-                    {
-                        success = false,
-                        message = "Invalid or expired token."
-                    });
-                }
-
-                if (model == null)
-                {
-                    return BadRequest(new
-                    {
-                        success = false,
-                        message = "Request body is required."
-                    });
-                }
-
-                var group = await _context.GroupsUsers
-                    .FirstOrDefaultAsync(g => g.Id == groupId);
-
-                if (group == null)
-                {
-                    return NotFound(new
-                    {
-                        success = false,
-                        message = "Group not found."
-                    });
-                }
-
-                bool canEdit = group.CreatedBy == currentUserId ||
-                    await _context.GroupMembers.AnyAsync(x =>
-                        x.GroupId == groupId && x.UserId == currentUserId);
-
-                if (!canEdit)
-                {
-                    return Forbid();
-                }
-
-                var member = await _context.GroupMembers
-                    .FirstOrDefaultAsync(m => m.Id == memberId && m.GroupId == groupId);
-
-                if (member == null)
-                {
-                    return NotFound(new
-                    {
-                        success = false,
-                        message = "Group member not found."
-                    });
-                }
-
-                string name = (model.Name ?? "").Trim();
-
-                if (string.IsNullOrWhiteSpace(name))
-                {
-                    return BadRequest(new
-                    {
-                        success = false,
-                        message = "Member name is required."
-                    });
-                }
-
-                if (name.Length > 150)
-                {
-                    name = name[..150];
-                }
-
-                if (member.UserId != null)
-                {
-
-                    member.Name = name;
-                }
-                else
-                {
-                    string phone = (model.Phone ?? "").Trim();
-
-                    if (phone.Length is < 7 or > 20)
-                    {
-                        return BadRequest(new
-                        {
-                            success = false,
-                            message = "Enter a valid phone number (7 to 20 characters)."
-                        });
-                    }
-
-                    bool phoneExists = await _context.GroupMembers
-                        .AnyAsync(x =>
-                            x.GroupId == groupId &&
-                            x.Id != memberId &&
-                            x.Phone == phone);
-
-                    if (phoneExists)
-                    {
-                        return BadRequest(new
-                        {
-                            success = false,
-                            message = "This phone number already exists in the selected group."
-                        });
-                    }
-
-                    member.Name = name;
-                    member.Phone = phone;
-                }
-
-                await _context.SaveChangesAsync();
-
-                var user = member.UserId != null
-                    ? await _context.Users
-                        .Where(u => u.Id == member.UserId.Value)
-                        .Select(u => new { u.Email, u.PhoneNumber })
-                        .FirstOrDefaultAsync()
-                    : null;
-
-                return Ok(new
-                {
-                    success = true,
-                    message = "Member profile updated successfully.",
-                    data = new
-                    {
-                        id = member.Id,
-                        userId = member.UserId,
-                        name = member.Name,
-                        firstName = member.UserId != null ? null : member.Name,
-                        lastName = "",
-                        email = user?.Email,
-                        phone = member.UserId != null
-                            ? user?.PhoneNumber
-                            : member.Phone,
-                        role = member.Role,
-                        isRegistered = member.UserId != null,
-                        addedAt = member.AddedAt
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                HttpContext.RequestServices.GetRequiredService<ILogger<ManagmentController>>().LogError(ex, "Request failed");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "The request could not be completed. Please try again."
-                });
-            }
-        }
-
-        [HttpGet("group/{groupId}/members")]
-        public async Task<IActionResult> GetGroupMembers(int groupId)
-        {
-            try
-            {
-                var userIdClaim = User.FindFirst("UserId")?.Value;
-
-                if (!int.TryParse(userIdClaim, out int currentUserId))
-                {
-                    return Unauthorized(new
-                    {
-                        success = false,
-                        message = "Invalid or expired token."
-                    });
-                }
-
-                var group = await _context.GroupsUsers
-                    .FirstOrDefaultAsync(g =>
-                        g.Id == groupId &&
-                        (
-                            g.CreatedBy == currentUserId ||
-                            g.GroupMembers.Any(m => m.UserId == currentUserId)
-                        ));
-
-                if (group == null)
-                {
-                    return NotFound(new
-                    {
-                        success = false,
-                        message = "Group not found or you are not a member of this group."
-                    });
-                }
-
-                var members = await _context.GroupMembers
-                    .Where(m => m.GroupId == groupId)
-                    .Include(m => m.User)
-                    .Select(m => new
-                    {
-                        id = m.Id,
-                        userId = m.UserId,
-
-                        name = m.UserId != null
-                            ? (!string.IsNullOrWhiteSpace(m.Name)
-                                ? m.Name
-                                : ((m.User!.FirstName ?? "") + " " + (m.User!.LastName ?? "")).Trim())
-                            : (m.Name ?? "External Member"),
-
-                        firstName = m.UserId != null
-                            ? (!string.IsNullOrWhiteSpace(m.Name)
-                                ? m.Name
-                                : m.User!.FirstName)
-                            : m.Name,
-
-                        lastName = m.UserId != null
-                            ? m.User!.LastName
-                            : "",
-
-                        email = m.UserId != null
-                            ? m.User!.Email
-                            : null,
-
-                        phone = m.UserId != null
-                            ? m.User!.PhoneNumber
-                            : m.Phone,
-
-                        role = m.Role,
-
-                        isRegistered = m.UserId != null,
-
-                        addedAt = m.AddedAt
-                    })
-                    .ToListAsync();
-
-                return Ok(new
-                {
-                    success = true,
-
-                    data = new
-                    {
-                        groupId = group.Id,
-                        groupName = group.Name,
-                        totalMembers = members.Count,
-                        members = members
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                HttpContext.RequestServices.GetRequiredService<ILogger<ManagmentController>>().LogError(ex, "Request failed");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "The request could not be completed. Please try again."
-                });
-            }
-        }
-
-    }
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
 
     public class AddGroupMemberDto
+    {
+        public int? UserId { get; set; }
+
+        [StringLength(150)]
+        public string Name { get; set; } = "";
+
+        [StringLength(20)]
+        public string Phone { get; set; } = "";
+    }
+
+    // Body of POST api/Managment/{groupId}/members/temporary.
+    // UserId is optional: omit it for an external guest (Phone is then
+    // mandatory), or send it to invite a registered app user for 24h.
+    // Length limits mirror TemporaryMembers.NameMaxLength / PhoneMaxLength;
+    // the action re-validates them so one bad DTO can't bypass the rules.
+    public class AddTemporaryGroupMemberDto
     {
         public int? UserId { get; set; }
 
@@ -3092,9 +2279,6 @@ namespace TODOLISTAPI.Controllers
         public List<int> ToUserIds { get; set; } = new();
     }
 }
-<<<<<<< HEAD
-
-
 
 
 
@@ -4740,5 +3924,5 @@ namespace TODOLISTAPI.Controllers
 //        public List<int> ToUserIds { get; set; } = new();
 //    }
 //}
-=======
->>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541
+//=======
+//>>>>>>> b33a215342458c28bbd01d71ee1413fc82a34541

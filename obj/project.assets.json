@@ -3587,11 +3587,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\FYP\\New folder\\FYP\\TODOLISTAPI\\TODOLISTAPI\\TODOLISTAPI.csproj",
+      "projectUniqueName": "D:\\FYP\\New folder\\FYP\\TODOLISTAPI\\TODOLISTAPI.csproj",
       "projectName": "TODOLISTAPI",
-      "projectPath": "D:\\FYP\\New folder\\FYP\\TODOLISTAPI\\TODOLISTAPI\\TODOLISTAPI.csproj",
+      "projectPath": "D:\\FYP\\New folder\\FYP\\TODOLISTAPI\\TODOLISTAPI.csproj",
       "packagesPath": "C:\\Users\\DELL\\.nuget\\packages\\",
-      "outputPath": "D:\\FYP\\New folder\\FYP\\TODOLISTAPI\\TODOLISTAPI\\obj\\",
+      "outputPath": "D:\\FYP\\New folder\\FYP\\TODOLISTAPI\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

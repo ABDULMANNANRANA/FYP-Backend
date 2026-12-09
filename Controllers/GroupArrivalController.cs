@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +17,11 @@ namespace TODOLISTAPI.Controllers
     // validation and its own permission model. It reuses the SAME
     // GroupsUsers / GroupMembers / Tasks / Notifications tables and the
     // same JWT authentication — no parallel entities.
+    //
+    // REQUIRES (see Models/Task.GroupArrival.cs):
+    //   Task.IsGroupArrival, Task.GroupArrivalStatus, Task.DestinationName,
+    //   Task.DestinationAddress, Task.ArrivalNotified, Task.ArrivalNotifiedAt
+    // and the dbo.TaskRequiredMembers table used by GroupArrivalService.
     //
     // ROUTES (all under /api/GroupArrival)
     //   POST {taskId}/location-update      a required member reports a GPS fix
@@ -53,17 +57,25 @@ namespace TODOLISTAPI.Controllers
         private IActionResult NotAuthenticated() =>
             Unauthorized(new { success = false, message = "Invalid or expired token." });
 
+        private IActionResult ArrivalTaskNotFound() =>
+            NotFound(new
+            {
+                success = false,
+                message = "Location-based group task not found."
+            });
+
         // ============================================================
         // POST: api/GroupArrival/{taskId}/location-update
         //
         // The client sends WHERE IT IS and nothing else. It cannot send
         // "arrived", and it cannot send "everyone arrived" — both are
-        // derived here from the coordinates and the stored destination.
+        // derived by GroupArrivalService from the coordinates and the
+        // stored destination.
         // ============================================================
         [HttpPost("{taskId}/location-update")]
         public async Task<IActionResult> SubmitLocation(
             int taskId,
-            [FromBody] LocationUpdateDto model,
+            [FromBody] LocationUpdateDto? model,
             CancellationToken cancellationToken)
         {
             if (!TryGetCurrentUserId(out int userId))
@@ -94,11 +106,7 @@ namespace TODOLISTAPI.Controllers
 
             if (task == null)
             {
-                return NotFound(new
-                {
-                    success = false,
-                    message = "Location-based group task not found."
-                });
+                return ArrivalTaskNotFound();
             }
 
             // Only a required member may report a position. A group mate who
@@ -124,7 +132,10 @@ namespace TODOLISTAPI.Controllers
                     success = false,
                     code = "TRACKING_STOPPED",
                     message = "Arrival tracking has ended for this task.",
-                    data = new { groupArrivalStatus = task.GroupArrivalStatus }
+                    data = new
+                    {
+                        groupArrivalStatus = task.GroupArrivalStatus ?? GroupArrival.Waiting
+                    }
                 });
             }
 
@@ -134,6 +145,9 @@ namespace TODOLISTAPI.Controllers
                 model.AccuracyMeters,
                 cancellationToken);
 
+            // Null also covers "no longer a required member" and "task has no
+            // destination" — from the app's point of view the watcher is done
+            // either way, so one stop code is enough.
             if (result == null)
             {
                 return Conflict(new
@@ -183,11 +197,7 @@ namespace TODOLISTAPI.Controllers
 
             if (task == null)
             {
-                return NotFound(new
-                {
-                    success = false,
-                    message = "Location-based group task not found."
-                });
+                return ArrivalTaskNotFound();
             }
 
             // Visible to the creator and to the group's live members. An
@@ -198,9 +208,10 @@ namespace TODOLISTAPI.Controllers
 
             if (!canView && task.GroupId != null)
             {
-                var utcNow = DateTime.UtcNow;
+                var utcNow = TemporaryMembers.NowUtc();
 
                 canView = await db.GroupMembers
+                    .AsNoTracking()
                     .Where(m => m.GroupId == task.GroupId.Value && m.UserId == userId)
                     .WhereLive(utcNow)
                     .AnyAsync(cancellationToken);
@@ -208,14 +219,19 @@ namespace TODOLISTAPI.Controllers
 
             if (!canView)
             {
-                return NotFound(new
-                {
-                    success = false,
-                    message = "Location-based group task not found."
-                });
+                return ArrivalTaskNotFound();
             }
 
             var status = await arrival.GetStatusAsync(taskId, userId, cancellationToken);
+
+            // Defensive: FindArrivalTaskAsync already filtered on
+            // IsGroupArrival, so this should never happen — but returning an
+            // empty 200 with data:null would make the app render a blank
+            // screen instead of stopping.
+            if (status == null)
+            {
+                return ArrivalTaskNotFound();
+            }
 
             return Ok(new { success = true, data = status });
         }
@@ -238,11 +254,7 @@ namespace TODOLISTAPI.Controllers
 
             if (task == null)
             {
-                return NotFound(new
-                {
-                    success = false,
-                    message = "Location-based group task not found."
-                });
+                return ArrivalTaskNotFound();
             }
 
             bool allowed = await arrival.CanManageTaskAsync(taskId, userId, cancellationToken);
@@ -256,7 +268,12 @@ namespace TODOLISTAPI.Controllers
                 });
             }
 
-            await arrival.ResetArrivalAsync(taskId, cancellationToken);
+            bool reset = await arrival.ResetArrivalAsync(taskId, cancellationToken);
+
+            if (!reset)
+            {
+                return ArrivalTaskNotFound();
+            }
 
             logger.LogInformation("User {UserId} reset arrival tracking for task {TaskId}.", userId, taskId);
 
@@ -288,11 +305,7 @@ namespace TODOLISTAPI.Controllers
 
             if (task == null)
             {
-                return NotFound(new
-                {
-                    success = false,
-                    message = "Location-based group task not found."
-                });
+                return ArrivalTaskNotFound();
             }
 
             bool allowed = await arrival.CanManageTaskAsync(taskId, userId, cancellationToken);
@@ -306,10 +319,19 @@ namespace TODOLISTAPI.Controllers
                 });
             }
 
-            task.GroupArrivalStatus = GroupArrival.Cancelled;
-            task.UpdatedAt = DateTime.Now;
+            // Idempotent: cancelling an already-cancelled task is a no-op
+            // success, so a double tap on the button is harmless.
+            if (!string.Equals(task.GroupArrivalStatus, GroupArrival.Cancelled,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                task.GroupArrivalStatus = GroupArrival.Cancelled;
+                task.UpdatedAt = DateTime.Now;
 
-            await db.SaveChangesAsync(cancellationToken);
+                await db.SaveChangesAsync(cancellationToken);
+
+                logger.LogInformation(
+                    "User {UserId} cancelled arrival tracking for task {TaskId}.", userId, taskId);
+            }
 
             return Ok(new
             {
@@ -338,7 +360,11 @@ namespace TODOLISTAPI.Controllers
                 .AsNoTracking()
                 .Where(m => m.UserId == userId &&
                             m.Task.IsGroupArrival &&
-                            m.Task.GroupArrivalStatus != GroupArrival.Cancelled &&
+                            // NULL status means "not cancelled" — a task must
+                            // not vanish from this list just because the
+                            // status column was never filled in.
+                            (m.Task.GroupArrivalStatus == null ||
+                             m.Task.GroupArrivalStatus != GroupArrival.Cancelled) &&
                             m.Task.Status != "Done" &&
                             m.Task.Status != "Completed" &&
                             m.Task.Status != "Cancelled" &&
@@ -357,7 +383,7 @@ namespace TODOLISTAPI.Controllers
                     dueTime = m.Task.DueTime,
                     hasArrived = m.HasArrived,
                     arrivedAt = m.ArrivedAt,
-                    groupArrivalStatus = m.Task.GroupArrivalStatus,
+                    groupArrivalStatus = m.Task.GroupArrivalStatus ?? GroupArrival.Waiting,
                     arrivalNotified = m.Task.ArrivalNotified
                 })
                 .ToListAsync(cancellationToken);
@@ -379,13 +405,16 @@ namespace TODOLISTAPI.Controllers
     /// the point — a client cannot assert either of those. If one were added
     /// here "for convenience", every rule about server-side verification
     /// would collapse into trust in the app.
+    ///
+    /// No [Required] attributes: Lat/Long are non-nullable doubles, so a
+    /// missing value arrives as 0/0 (a valid coordinate, far from most
+    /// destinations). Range validation lives in the action so the error
+    /// shape stays consistent with the rest of the API.
     /// </summary>
     public class LocationUpdateDto
     {
-        [Required]
         public double Latitude { get; set; }
 
-        [Required]
         public double Longitude { get; set; }
 
         /// <summary>Horizontal accuracy in metres, as reported by the OS.</summary>
